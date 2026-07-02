@@ -1,0 +1,38 @@
+# Ghost Breach Rust Recon Orchestrator - Configuration Template
+# Copy this file to config.toml and customize for your environment.
+
+[general]
+# The base output directory where target sessions will be saved
+output_dir = "~/bugbounty"
+default_threads = 10
+default_timeout_secs = 300
+
+[scope]
+# Out of scope blacklist filenames
+global_blacklist = "global_out_of_scope.txt"
+project_blacklist = "out_of_scope.txt"
+
+[tools]
+# Explicit paths to binaries. If left blank or empty (""), the system PATH will be searched automatically.
+subfinder = ""
+amass = ""
+assetfinder = ""
+httpx = ""
+whatweb = ""
+naabu = ""
+nmap = ""
+searchsploit = ""
+feroxbuster = ""
+nuclei = ""
+gowitness = ""
+pandoc = ""
+
+[scanners]
+# Naabu port discovery packet rate
+naabu_rate = 1000
+
+# Feroxbuster concurrent path fuzzing threads
+feroxbuster_threads = 50
+
+# Nuclei scan severity filters
+nuclei_severity = "medium,high,critical"
