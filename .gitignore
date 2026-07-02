@@ -5,6 +5,7 @@ Cargo.lock
 
 # Runtime & Session Ledger Files
 *.session.json
+*.state
 *.log
 /scans/
 /recon/
