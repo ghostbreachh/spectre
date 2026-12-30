@@ -1,0 +1,5 @@
+# Global out-of-scope domains
+gov
+mil
+blocked.test
+*.dev.example.com
