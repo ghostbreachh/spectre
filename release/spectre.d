@@ -1,1 +1,0 @@
-/home/omar/gh-gb/spectre/target/release/spectre: /home/omar/gh-gb/spectre/src/config.rs /home/omar/gh-gb/spectre/src/main.rs /home/omar/gh-gb/spectre/src/pipeline/command.rs /home/omar/gh-gb/spectre/src/pipeline/mod.rs /home/omar/gh-gb/spectre/src/pipeline/steps.rs /home/omar/gh-gb/spectre/src/scope.rs /home/omar/gh-gb/spectre/src/session.rs /home/omar/gh-gb/spectre/src/ui.rs

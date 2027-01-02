@@ -1,7 +1,6 @@
 use std::process::Stdio;
 use tokio::process::Command;
 use tokio::time::{timeout, Duration};
-use colored::Colorize;
 
 #[derive(Debug, Clone)]
 pub struct CommandOutput {
@@ -11,44 +10,33 @@ pub struct CommandOutput {
     pub stderr: String,
 }
 
-/// Executes a tool safely, preventing command injection and enforcing timeouts
+/// Executes a tool directly via OS argv (no shell parsing) with deadlock-free
+/// pipe draining and automatic process termination on timeout.
 pub async fn execute_safe(
     binary: &str,
     args: &[&str],
     timeout_secs: u64,
 ) -> Result<CommandOutput, std::io::Error> {
-    // Spawns process directly via OS - bypasses shell parsing entirely
-    let mut child = Command::new(binary)
+    let child = Command::new(binary)
         .args(args)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
+        .kill_on_drop(true)
         .spawn()?;
 
-    // Await execution with a strict timeout guard
-    match timeout(Duration::from_secs(timeout_secs), child.wait()).await {
-        Ok(status_result) => {
-            let status = status_result?;
-            let output = child.wait_with_output().await?;
+    match timeout(Duration::from_secs(timeout_secs), child.wait_with_output()).await {
+        Ok(res) => {
+            let output = res?;
             Ok(CommandOutput {
-                exit_code: status.code(),
+                exit_code: output.status.code(),
                 stdout: String::from_utf8_lossy(&output.stdout).to_string(),
                 stderr: String::from_utf8_lossy(&output.stderr).to_string(),
             })
         }
-        Err(_) => {
-            // Process timed out, terminate it immediately
-            let _ = child.kill().await;
-            println!(
-                "{} Process execution of '{}' exceeded timeout limit of {} seconds.",
-                "[!] TIMEOUT:".red().bold(),
-                binary.yellow(),
-                timeout_secs
-            );
-            Err(std::io::Error::new(
-                std::io::ErrorKind::TimedOut,
-                format!("Process execution of {} timed out.", binary),
-            ))
-        }
+        Err(_) => Err(std::io::Error::new(
+            std::io::ErrorKind::TimedOut,
+            format!("{} exceeded {}s timeout", binary, timeout_secs),
+        )),
     }
 }
